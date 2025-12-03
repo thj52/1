@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>满屏祝福表白便签</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '微软雅黑', 'Arial', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fdf2f8, #f0f8fb);
+            min-height: 100vh;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        /* 初始引导文字 */
+        .guide-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #4a5568;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.5s ease;
+            z-index: 1000;
+        }
+        .guide-text span {
+            color: #e53e3e;
+        }
+        /* 便签样式（长条形对话框） */
+        .blessing-note {
+            position: absolute;
+            padding: 12px 20px;
+            border-radius: 20px; /* 对话框圆角 */
+            font-size: 16px;
+            color: #2d3748;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 180px;
+            text-align: center;
+            animation: popIn 0.5s ease forwards;
+            opacity: 0;
+            transform: scale(0.8);
+            z-index: 999;
+        }
+        /* 便签弹出动画 */
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            100% {
+                opacity: 0.95;
+                transform: scale(1) translateY(0);
+            }
+        }
+        /* 清除按钮 */
+        .clear-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 20px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+            transition: background 0.3s ease;
+            z-index: 1000;
+            display: none;
+        }
+        .clear-btn:hover {
+            background: #3182ce;
+        }
+    </style>
+</head>
+<body>
+    <div class="guide-text">点击屏幕，接收我的<span>专属祝福</span>❤️</div>
+    <button class="clear-btn">清除所有便签</button>
+
+    <script>
+        // 50条暖心祝福/表白文案
+        const BLESSING_TEXTS = [
+            "记得吃饭呀",
+            "多喝热水哦",
+            "下雪了，天气冷，加件衣",
+            "记得按时吃药",
+            "我真的很想你",
+            "要好好爱自己",
+            "今天也要开开心心",
+            "别熬夜，早点休息",
+            "出门多穿点衣服",
+            "累了就停下来歇会儿",
+            "你真的超级棒呀",
+            "三餐一定要规律",
+            "多喝水，少喝奶茶",
+            "注意保暖，别感冒",
+            "我会一直陪着你",
+            "加油，你可以的",
+            "早餐一定要吃哦",
+            "晚上盖好小被子",
+            "保持好心情呀",
+            "别给自己太大压力",
+            "有空就好好休息",
+            "喜欢和你聊天的时光",
+            "你笑起来真好看",
+            "一定要照顾好自己",
+            "天冷加衣，天热防暑",
+            "出门记得涂防晒霜",
+            "好好吃饭，好好生活",
+            "难过了就告诉我",
+            "愿你每天都顺心",
+            "记得补充维生素",
+            "别吃太辣，对胃不好",
+            "走路慢点，注意安全",
+            "我想你了，很想很想",
+            "保持微笑，运气会好",
+            "每天都要元气满满",
+            "记得给家人打个电话",
+            "别憋尿，及时喝水",
+            "工作再忙也要休息",
+            "你是我的偏爱呀",
+            "愿你被世界温柔以待",
+            "记得晒晒太阳补钙",
+            "别久坐，多活动活动",
+            "我会一直守护你",
+            "今天的你也超棒的",
+            "记得多吃点水果",
+            "烦心事别放心里",
+            "好好睡觉，养足精神",
+            "你值得所有美好",
+            "出门记得带钥匙",
+            "天冷记得戴围巾"
+        ];
+
+        // 便签颜色（15种柔和彩色，适合对话框）
+        const NOTE_COLORS = [
+            "#ffecd2", "#fcb69f", "#ffe5ec", "#e0c3fc", "#c8e6c9",
+            "#b3e5fc", "#ffccbc", "#f3e5f5", "#e8f5e9", "#fff3e0",
+            "#fce4ec", "#e1f5fe", "#fff8e1", "#f1f8e9", "#fafafa"
+        ];
+
+        const body = document.body;
+        const guideText = document.querySelector('.guide-text');
+        const clearBtn = document.querySelector('.clear-btn');
+        let isClicked = false;
+
+        // 生成单个便签
+        function createNote(text, index) {
+            const note = document.createElement('div');
+            note.className = 'blessing-note';
+            note.textContent = text;
+            
+            // 随机颜色
+            note.style.backgroundColor = NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)];
+            
+            // 随机位置（避免超出屏幕）
+            const maxX = window.innerWidth - note.offsetWidth - 40;
+            const maxY = window.innerHeight - note.offsetHeight - 40;
+            const x = Math.random() * maxX + 20;
+            const y = Math.random() * maxY + 20;
+            note.style.left = `${x}px`;
+            note.style.top = `${y}px`;
+            
+            // 延迟弹出（每条间隔80ms，依次出现）
+            note.style.animationDelay = `${index * 80}ms`;
+            
+            return note;
+        }
+
+        // 满屏弹出便签
+        function popAllNotes() {
+            // 隐藏引导文字
+            guideText.style.opacity = 0;
+            setTimeout(() => guideText.style.display = 'none', 500);
+            
+            // 显示清除按钮
+            clearBtn.style.display = 'block';
+            
+            // 生成50条便签
+            BLESSING_TEXTS.forEach((text, index) => {
+                const note = createNote(text, index);
+                body.appendChild(note);
+            });
+        }
+
+        // 清除所有便签
+        function clearAllNotes() {
+            const notes = document.querySelectorAll('.blessing-note');
+            notes.forEach(note => {
+                note.style.animation = 'none';
+                note.style.opacity = 0;
+                setTimeout(() => note.remove(), 300);
+            });
+            
+            // 重新显示引导文字
+            guideText.style.display = 'block';
+            setTimeout(() => guideText.style.opacity = 1, 500);
+            
+            // 隐藏清除按钮
+            clearBtn.style.display = 'none';
+            isClicked = false;
+        }
+
+        // 点击屏幕触发
+        body.addEventListener('click', (e) => {
+            // 避免点击清除按钮时触发重新弹出
+            if (!e.target.classList.contains('clear-btn') && !isClicked) {
+                isClicked = true;
+                popAllNotes();
+            }
+        });
+
+        // 清除按钮事件
+        clearBtn.addEventListener('click', clearAllNotes);
+
+        // 窗口大小改变时重新定位便签（可选优化）
+        window.addEventListener('resize', () => {
+            const notes = document.querySelectorAll('.blessing-note');
+            notes.forEach(note => {
+                const maxX = window.innerWidth - note.offsetWidth - 40;
+                const maxY = window.innerHeight - note.offsetHeight - 40;
+                note.style.left = `${Math.random() * maxX + 20}px`;
+                note.style.top = `${Math.random() * maxY + 20}px`;
+            });
+        });
+    </script>
+</body>
+</html>
